@@ -1,0 +1,174 @@
+-- Rayfield Pet/Egg Spawner + Money Giver (Key: Easy)
+-- Key Link: https://link-hub.net/3727416/MlQuZSZ4J2mM
+
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- ==================== KEY SYSTEM ====================
+local Window = Rayfield:CreateWindow({
+    Name = "Key System",
+    LoadingTitle = "Pet Spawner Hub",
+    LoadingSubtitle = "Enter Key to Continue",
+    ConfigurationSaving = { Enabled = false },
+})
+
+local KeyInput = Window:CreateInput({
+    Name = "Enter Key",
+    PlaceholderText = "Paste key here (Easy)",
+    RemoveTextAfterFocusLost = false,
+    Callback = function() end,
+})
+
+Window:CreateButton({
+    Name = "Get Key (Copy Link)",
+    Callback = function()
+        setclipboard("https://link-hub.net/3727416/MlQuZSZ4J2mM")
+        Rayfield:Notify({
+            Title = "Link Copied!",
+            Content = "Open in browser → complete steps → copy the key → paste here.",
+            Duration = 6,
+        })
+    end,
+})
+
+Window:CreateButton({
+    Name = "Submit Key",
+    Callback = function()
+        local entered = KeyInput.CurrentText or ""
+        entered = entered:lower():gsub("%s+", "")  -- Clean input
+
+        if entered == "easy" then
+            Rayfield:Notify({
+                Title = "✅ Key Accepted!",
+                Content = "Loading Pet & Money GUI...",
+                Duration = 4,
+            })
+            wait(1)
+            loadMainGUI()
+        else
+            Rayfield:Notify({
+                Title = "❌ Wrong Key",
+                Content = "The correct key is 'Easy'. Try again.",
+                Duration = 5,
+            })
+        end
+    end,
+})
+
+-- ==================== MAIN GUI ====================
+function loadMainGUI()
+    local MainWindow = Rayfield:CreateWindow({
+        Name = "Pet/Egg + Money Hub",
+        LoadingTitle = "Successfully Loaded",
+        LoadingSubtitle = "Client-sided • Local Only",
+        ConfigurationSaving = {
+            Enabled = true,
+            FolderName = "PetHub",
+            FileName = "Config"
+        },
+    })
+
+    local Tab = MainWindow:CreateTab("Main", 4483362458)
+
+    -- Pet / Egg Spawner (Local Only - Others can't see)
+    Tab:CreateSection("🐾 Pet / Egg Spawner (Invisible to Others)")
+
+    local PetInput = Tab:CreateInput({
+        Name = "Pet or Egg Name",
+        PlaceholderText = "e.g. Dragon, Golden Egg, 123456",
+        RemoveTextAfterFocusLost = false,
+        Callback = function() end,
+    })
+
+    Tab:CreateButton({
+        Name = "Spawn Pet/Egg (Local Only)",
+        Callback = function()
+            local player = game.Players.LocalPlayer
+            local char = player.Character or player.CharacterAdded:Wait()
+            local root = char:FindFirstChild("HumanoidRootPart")
+            if not root then return end
+
+            local name = PetInput.CurrentText \~= "" and PetInput.CurrentText or "CustomPet"
+
+            local pet = Instance.new("Model")
+            pet.Name = name .. " (Local)"
+
+            local part = Instance.new("Part")
+            part.Size = Vector3.new(2.5, 2.5, 2.5)
+            part.Color = Color3.fromRGB(0, 255, 200)
+            part.Anchored = false
+            part.CanCollide = false
+            part.Parent = pet
+
+            Instance.new("Humanoid", pet)
+
+            pet:SetPrimaryPartCFrame(root.CFrame * CFrame.new(6, 2, 0))
+            pet.Parent = workspace
+
+            -- Spin animation
+            spawn(function()
+                while pet and pet.Parent do
+                    part.CFrame = part.CFrame * CFrame.Angles(0, math.rad(10), 0)
+                    wait(0.03)
+                end
+            end)
+
+            Rayfield:Notify({Title = "Spawned!", Content = name .. " visible only to you.", Duration = 5})
+        end,
+    })
+
+    Tab:CreateButton({
+        Name = "Clear All Local Pets/Eggs",
+        Callback = function()
+            for _, obj in workspace:GetChildren() do
+                if obj.Name:find("(Local)") then
+                    obj:Destroy()
+                end
+            end
+            Rayfield:Notify({Title = "Cleared", Content = "All local pets removed.", Duration = 3})
+        end,
+    })
+
+    -- Money Giver
+    Tab:CreateSection("💰 Money Giver (Visual / Client-Sided Only)")
+
+    local MoneyInput = Tab:CreateInput({
+        Name = "Money Amount",
+        PlaceholderText = "1000000",
+        RemoveTextAfterFocusLost = false,
+        Callback = function() end,
+    })
+
+    Tab:CreateButton({
+        Name = "Give Money (Local Only)",
+        Callback = function()
+            local amt = tonumber(MoneyInput.CurrentText) or 1000000
+            local player = game.Players.LocalPlayer
+
+            if player:FindFirstChild("leaderstats") then
+                local stat = player.leaderstats:FindFirstChild("Money") 
+                          or player.leaderstats:FindFirstChild("Cash") 
+                          or player.leaderstats:FindFirstChild("Coins")
+                if stat then stat.Value = stat.Value + amt end
+            end
+
+            Rayfield:Notify({
+                Title = "Money Added!",
+                Content = "+" .. amt .. " (only you can see it)",
+                Duration = 5,
+            })
+        end,
+    })
+
+    Rayfield:Notify({
+        Title = "Hub Ready",
+        Content = "Pet spawner is fully local. Money is client-sided only.",
+        Duration = 8,
+    })
+end
+
+-- Start message
+Rayfield:Notify({
+    Title = "Key System Active",
+    Content = "Key is 'Easy' — paste it and click Submit",
+    Duration = 10,
+})
